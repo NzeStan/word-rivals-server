@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ game_name }}{% endblock %}
+{% block content %}
+<h1>{{ game_name }}</h1>
+<p>Change a letter. Outwit your rival. A fast word game for Android, with live matches, friends, leaderboards and tournaments.</p>
+<a class="btn" href="/privacy">Privacy policy</a>
+<a class="btn ghost" href="/terms">Terms of use</a>
+<a class="btn ghost" href="/delete-account">Delete your account</a>
+{% if support_email %}<p style="margin-top:18px">Questions? <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>{% endif %}
+{% endblock %}

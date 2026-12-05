@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ game_name }}{% endblock %}</title>
+<style>
+  :root { --bg: #14122b; --card: #1f1c3d; --text: #f3f1ff; --muted: #a5a0c8; --accent: #7c5cff; --danger: #ff6b81; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f4f3fa; --card: #ffffff; --text: #1b1838; --muted: #6b678a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg);
+         color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: 100%; max-width: 420px; background: var(--card); border-radius: 18px; padding: 28px 24px;
+         box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .brand { font-weight: 800; color: var(--accent); letter-spacing: .02em; margin-bottom: 8px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: var(--muted); margin: 0 0 16px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+  input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(127,127,160,.35);
+          background: transparent; color: var(--text); font-size: 16px; }
+  .btn { display: block; width: 100%; text-align: center; margin-top: 18px; padding: 13px; border: 0; border-radius: 12px;
+         background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .error { color: var(--danger); font-weight: 600; }
+  .btn.danger { background: var(--danger); }
+  a { color: var(--accent); }
+  main:has(.doc) { max-width: 720px; }
+  .doc h2 { font-size: 18px; margin: 24px 0 8px; }
+  .doc p, .doc li { color: var(--text); opacity: .9; }
+  .doc ul { padding-left: 20px; margin: 0 0 16px; }
+  .doc li { margin-bottom: 8px; }
+</style>
+</head>
+<body><main><div class="brand">{{ game_name }}</div>{% block content %}{% endblock %}</main></body>
+</html>

@@ -1,0 +1,63 @@
+{% extends "accounts/base.html" %}
+{% block title %}Privacy policy · {{ game_name }}{% endblock %}
+{% block content %}
+<article class="doc">
+<h1>Privacy policy</h1>
+<p>Last updated {{ updated }}. {{ game_name }} is run by {{ operator }}{% if support_email %} (<a href="mailto:{{ support_email }}">{{ support_email }}</a>){% endif %}.
+This policy explains what the {{ game_name }} app and its server collect, why, and the choices you have.</p>
+
+<h2>What we collect</h2>
+<ul>
+  <li><strong>Account:</strong> your username, email address and a securely hashed password. If you sign in with Google or GitHub, we receive your account ID with that service, your email address, your name and your profile picture link.</li>
+  <li><strong>Profile:</strong> your display name, and a country if you add one.</li>
+  <li><strong>Gameplay:</strong> the matches you play, your moves, results, ratings, statistics, achievements, coins and XP.</li>
+  <li><strong>Social:</strong> your friends, friend requests, the players you block, and any reports you send.</li>
+  <li><strong>Tournaments:</strong> the tournaments you join and your results. If you joined through an organizer's link, the reference they put in that link.</li>
+  <li><strong>Device:</strong> a push notification token for your device, if you allow notifications, and your notification settings.</li>
+  <li><strong>Technical logs:</strong> our server keeps standard request logs (such as IP address and time) for security and troubleshooting. These are kept for a short period.</li>
+</ul>
+
+<h2>How we use it</h2>
+<ul>
+  <li>To run your account and the game: matchmaking, live matches, ratings, leaderboards, friends and tournaments.</li>
+  <li>To send emails you ask for (account confirmation and password reset), and notifications you have turned on.</li>
+  <li>To keep the game fair and safe: preventing cheating, handling reports and moderating abuse.</li>
+</ul>
+<p>We do not sell your personal data and we do not show advertising.</p>
+
+<h2>Who can see it</h2>
+<ul>
+  <li><strong>Other players</strong> see your display name, level, ratings and, unless you turn it off, your match statistics.</li>
+  <li><strong>Tournament organizers</strong> receive, for tournaments you enter, your display name, an internal player ID, any reference from their link, and your results. Their results pages may show these publicly.</li>
+  <li><strong>Service providers</strong> who run parts of the service for us:
+    <ul>
+      <li>our hosting provider (Render);</li>
+      <li>Expo and Google Firebase, which deliver push notifications;</li>
+      <li>Google or GitHub, if you choose to sign in with them;</li>
+      <li>our email provider.</li>
+    </ul>
+    They only process data to provide that service.</li>
+  <li><strong>Authorities</strong>, if the law requires it.</li>
+</ul>
+
+<h2>How long we keep it</h2>
+<p>We keep your data while your account exists.</p>
+<p>When you delete your account, we delete your personal data: your account, profile, friends, devices and notifications. Match and tournament records are kept only in anonymised form, so other players' history still makes sense. Anonymised means your name is replaced and they no longer identify you.</p>
+
+<h2>Your choices and rights</h2>
+<ul>
+  <li><strong>Delete your account:</strong> any time in the app (Profile, then Delete account) or on our <a href="/delete-account">account deletion page</a>.</li>
+  <li><strong>Control notifications:</strong> in the app (Profile, then Notifications) or in your phone's settings.</li>
+  <li><strong>Copy, correction or questions:</strong> to ask for a copy of your data, a correction, or anything else about your privacy, contact us{% if support_email %} at <a href="mailto:{{ support_email }}">{{ support_email }}</a>{% endif %}.</li>
+</ul>
+
+<h2>Security</h2>
+<p>Data travels over encrypted connections (HTTPS). Passwords are stored only as secure hashes. Access to the server is restricted.</p>
+
+<h2>Children</h2>
+<p>{{ game_name }} is not directed at children under 13, and we do not knowingly collect their personal data. If you believe a child has given us data, contact us and we will delete it.</p>
+
+<h2>Changes</h2>
+<p>If we change this policy, we will update the date above. For significant changes, we will also tell you in the app.</p>
+</article>
+{% endblock %}

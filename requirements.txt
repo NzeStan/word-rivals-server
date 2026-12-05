@@ -1,0 +1,7 @@
+# The game engine and API, from PyPI: https://pypi.org/project/django-word-battle/
+django-word-battle[all]==0.2.0
+daphne>=4.1
+psycopg[binary]>=3.1
+dj-database-url>=2.1
+whitenoise>=6.7
+sentry-sdk>=2.0

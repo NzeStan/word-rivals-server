@@ -1,0 +1,126 @@
+# Render Blueprint for the Word Rivals server.
+# In Render: New > Blueprint > pick this repo. Render creates everything below and asks for the
+# values marked `sync: false`.
+#
+# No `plan:` lines: Render then uses its smallest paid sizes (web and worker 0.5c-512mb, Key Value 256mb,
+# Postgres 0.1c-256mb). The free plan sleeps when idle, which breaks live matches and turn timers.
+
+envVarGroups:
+  - name: word-rivals-shared
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONUNBUFFERED  # so logs show up in Render straight away
+        value: "1"
+      - key: DEBUG
+        value: "0"
+      - key: GAME_NAME
+        value: Word Rivals
+      - key: GAME_SLUG
+        value: word-rivals
+      - key: APP_SCHEME
+        value: wordrivals
+      # This server's public address. Change it if Render gives the web service a different name,
+      # or when you move to your own domain (e.g. https://api.wordrivals.com).
+      - key: PUBLIC_URL
+        value: https://word-rivals-api.onrender.com
+      - key: ASYNC_TASKS
+        value: "0"
+      - key: BOT_EXECUTION
+        value: inline
+      - key: NOTIFICATION_BACKEND
+        value: word_battle.services.notifications.AutoBackend
+      - key: ORGANIZERS_REQUIRE_APPROVAL
+        value: "1"
+      - key: LOG_LEVEL
+        value: INFO
+
+services:
+  - type: web
+    name: word-rivals-api
+    runtime: python
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    preDeployCommand: python manage.py migrate --noinput && python manage.py setup_game
+    startCommand: >-
+      daphne -b 0.0.0.0 -p $PORT --proxy-headers --websocket_timeout 86400
+      --application-close-timeout 15 config.asgi:application
+    healthCheckPath: /api/v1/health/live/
+    envVars:
+      - fromGroup: word-rivals-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: word-rivals-db
+          property: connectionString
+      - key: REDIS_HOST
+        fromService:
+          type: keyvalue
+          name: word-rivals-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: keyvalue
+          name: word-rivals-redis
+          property: port
+      # Asked for when you create the Blueprint. Leave any you don't have yet empty.
+      - key: OPERATOR_NAME        # shown on the privacy and terms pages
+        sync: false
+      - key: SUPPORT_EMAIL        # shown on those pages and in the app
+        sync: false
+      - key: DEFAULT_FROM_EMAIL   # e.g. Word Rivals <no-reply@yourdomain.com>
+        sync: false
+      - key: EMAIL_BACKEND        # django.core.mail.backends.smtp.EmailBackend to send real email
+        sync: false
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+
+  # Turn timers, matchmaking, tournament check-ins and webhook retries.
+  - type: worker
+    name: word-rivals-worker
+    runtime: python
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py wb_worker
+    envVars:
+      - fromGroup: word-rivals-shared
+      - key: DATABASE_URL
+        fromDatabase:
+          name: word-rivals-db
+          property: connectionString
+      - key: REDIS_HOST
+        fromService:
+          type: keyvalue
+          name: word-rivals-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: keyvalue
+          name: word-rivals-redis
+          property: port
+
+  # Live match messages between players, and the cache.
+  - type: keyvalue
+    name: word-rivals-redis
+    region: frankfurt
+    ipAllowList: []  # private network only
+
+databases:
+  - name: word-rivals-db
+    region: frankfurt
+    databaseName: word_rivals
+    user: word_rivals
+    ipAllowList: []  # private network only

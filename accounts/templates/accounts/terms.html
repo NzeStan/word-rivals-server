@@ -1,0 +1,30 @@
+{% extends "accounts/base.html" %}
+{% block title %}Terms of use · {{ game_name }}{% endblock %}
+{% block content %}
+<article class="doc">
+<h1>Terms of use</h1>
+<p>Last updated {{ updated }}. By using {{ game_name }}, you agree to these terms.</p>
+
+<h2>Your account</h2>
+<p>Keep your login safe; you are responsible for what happens on your account. Pick a display name that isn't offensive or pretending to be someone else.</p>
+
+<h2>Play fair</h2>
+<p>Do not use bots, scripts or other tools to play for you. Do not deliberately lose to help someone else, or abuse other players.</p>
+<p>We may warn, mute, suspend or ban accounts that break these rules. Every action can be appealed.</p>
+
+<h2>Coins and items</h2>
+<p>Coins, XP and cosmetic items are part of the game. They have no cash value and cannot be exchanged for money.</p>
+
+<h2>Tournaments</h2>
+<p>Tournaments may be run by outside organizers, who set their own rules and any prizes. {{ operator }} is not responsible for prizes offered by organizers.</p>
+
+<h2>The service</h2>
+<p>We work to keep {{ game_name }} running, but it is provided "as is". We may change, pause or end features. We are not liable for indirect losses arising from your use of the game, as far as the law allows.</p>
+
+<h2>Ending</h2>
+<p>You can stop playing and delete your account any time (see the <a href="/privacy">privacy policy</a>). We may close accounts that seriously or repeatedly break these terms.</p>
+
+<h2>Contact</h2>
+<p>{% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a>{% else %}Contact us through the app.{% endif %}</p>
+</article>
+{% endblock %}

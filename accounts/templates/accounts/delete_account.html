@@ -1,0 +1,19 @@
+{% extends "accounts/base.html" %}
+{% block title %}Delete your account · {{ game_name }}{% endblock %}
+{% block content %}
+<h1>Delete your {{ game_name }} account</h1>
+<p>This permanently deletes your account and personal data. Your match and tournament results stay only in anonymised form (see the <a href="/privacy">privacy policy</a>). It can't be undone.</p>
+<p>The quickest way is in the app: <strong>Profile, then Delete account</strong>. You can also do it here.</p>
+<form method="post">
+  {% csrf_token %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label for="login">Username or email</label>
+  <input id="login" name="login" autocomplete="username" required>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <label for="confirm">Type DELETE to confirm</label>
+  <input id="confirm" name="confirm" autocomplete="off" required>
+  <button class="btn danger" type="submit">Delete my account</button>
+</form>
+<p style="margin-top:18px">Signed up with Google or GitHub and never set a password? Delete your account in the app{% if support_email %}, or email <a href="mailto:{{ support_email }}">{{ support_email }}</a> from your account's address and we'll delete it within 30 days{% endif %}.</p>
+{% endblock %}

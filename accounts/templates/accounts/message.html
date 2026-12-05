@@ -1,0 +1,7 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ title }} · {{ game_name }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ message }}</p>
+{% if app_link %}<a class="btn" href="{{ app_link }}">Open the app</a>{% endif %}
+{% endblock %}
