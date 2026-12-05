@@ -80,15 +80,20 @@ TEMPLATES = [{
 DATABASES = {"default": dj_database_url.parse(
     env("DATABASE_URL", "postgres://wb:wb@localhost:5432/word_battle"), conn_max_age=60, conn_health_checks=True)}
 
+# Redis is optional. Without it (one web process), the cache and live-match messages stay in memory.
 # Render Key Value gives a host and port; anywhere else, set REDIS_URL.
-REDIS_URL = env("REDIS_URL") or (
-    f"redis://{env('REDIS_HOST')}:{env('REDIS_PORT', '6379')}/0" if env("REDIS_HOST") else "redis://localhost:6379/0")
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
-# redis-py >= 8 defaults socket_timeout to 5s, the same as channels_redis' 5s BZPOPMIN: idle sockets would
-# crash with "Timeout reading". Give the channel layer a longer socket timeout.
-CHANNEL_LAYERS = {"default": {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {
-    "hosts": [{"address": REDIS_URL, "socket_timeout": 30, "socket_connect_timeout": 5}],
-    "capacity": 1500, "expiry": 30}}}
+REDIS_URL = env("REDIS_URL") or (f"redis://{env('REDIS_HOST')}:{env('REDIS_PORT', '6379')}/0" if env("REDIS_HOST") else "")
+if REDIS_URL:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
+    # redis-py >= 8 defaults socket_timeout to 5s, the same as channels_redis' 5s BZPOPMIN: idle sockets would
+    # crash with "Timeout reading". Give the channel layer a longer socket timeout.
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {
+        "hosts": [{"address": REDIS_URL, "socket_timeout": 30, "socket_connect_timeout": 5}],
+        "capacity": 1500, "expiry": 30}}}
+else:
+    # Single-process mode: fine for one web instance. Add Redis before running two or more.
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer", "CONFIG": {"capacity": 1500}}}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -169,7 +174,7 @@ WORD_BATTLE = {
 }
 
 # Celery
-CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL)
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL or "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = None
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_ACKS_LATE = True

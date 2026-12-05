@@ -8,12 +8,9 @@ The backend for the Word Rivals app. It installs the game engine and API from Py
 ## Deploy on Render
 
 1. Push this folder to its own GitHub repository.
-2. In Render: **New → Blueprint**, then pick that repository. Render reads `render.yaml` and creates:
-   - `word-rivals-api`: the web service (API and live matches).
-   - `word-rivals-worker`: turn timers, matchmaking and tournament check-ins.
-   - `word-rivals-db` (Postgres) and `word-rivals-redis` (Key Value).
-
-   Everything runs in Frankfurt.
+2. In Render: **New → Blueprint**, then pick that repository. Render reads `render.yaml` and creates two things, both in Frankfurt:
+   - `word-rivals-api`: the web service. It handles the API and live matches, and also runs the game's timers, matchmaking and tournaments.
+   - `word-rivals-db`: Postgres.
 3. Render asks for the values marked `sync: false`. Fill in at least `OPERATOR_NAME` (your name, as shown on the privacy policy) and `SUPPORT_EMAIL`. Leave the rest empty for now.
 4. The first deploy installs packages, sets up the database and rates the start words, which takes a few minutes. When it's live, open:
    - `https://word-rivals-api.onrender.com/api/v1/health/ready/`: should say `"status": "ok"`
@@ -56,10 +53,19 @@ Run `python manage.py wb_worker` in a second terminal for timers and matchmaking
 
 ## How it runs
 
-| Process | Command | Does |
-|---|---|---|
-| Web | `daphne … config.asgi:application` | REST API, WebSockets, web pages |
-| Worker | `python manage.py wb_worker` | Turn timeouts, matchmaking, tournament starts and check-ins, webhook retries, daily challenge |
-| On every deploy | `migrate` + `setup_game` | Database changes. On the first deploy only, it also sets up the dictionary, game modes and start words |
+| Part | What it does |
+|---|---|
+| **Web service** (`daphne … config.asgi:application`) | REST API, WebSockets and web pages. With `RUN_SCHEDULER_IN_WEB=1` it also runs, every second, what a worker would: turn timeouts, matchmaking, tournament starts and check-ins, webhook retries and the daily challenge. |
+| **Redis** | Not used yet. Without it, the cache and live-match messages stay in the web process's memory, so the web service must run as **one** instance. |
+| **On every deploy** (`migrate` + `setup_game`) | Applies database changes. On the first deploy only, it also sets up the dictionary, game modes and start words. |
 
-Celery isn't needed: bots and push notifications run inside the web process. If traffic grows, set `ASYNC_TASKS=1` and `BOT_EXECUTION=celery` and add Celery services.
+Bots and push notifications run inside the web process, so Celery isn't needed.
+
+## Growing later
+
+When one instance isn't enough:
+1. **Add Redis:** create a Render Key Value instance (same region) and set `REDIS_HOST` and `REDIS_PORT` on the web service. The cache and live-match messages switch to Redis automatically.
+2. **Add a worker:** create a Background Worker with the same environment and start command `python manage.py wb_worker`. Set `RUN_SCHEDULER_IN_WEB=0` on the web service, so the jobs run in exactly one place.
+3. **Raise `numInstances`** on the web service.
+
+No code changes are needed for any of this.
