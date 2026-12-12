@@ -94,6 +94,9 @@ else:
     # Single-process mode: fine for one web instance. Add Redis before running two or more.
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer", "CONFIG": {"capacity": 1500}}}
+    # The engine warns that the in-memory layer doesn't work across processes. That's expected here
+    # (one web instance, timers in the same process), so hide it until Redis is added.
+    SILENCED_SYSTEM_CHECKS = ["word_battle.W002"]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
